@@ -114,71 +114,60 @@ jupyter notebook visualizations.ipynb
 
 ```
 Hybrid-Recommendation-System-for-Mobiles/
-├── hybrid_recommender.py          # Main hybrid system
-├── collaborative_recommender.py    # CF implementation
-├── content_recommender.py          # Content-based implementation
-├── serendipity_contrarian_recommender.py  # Diversity enhancement
-├── explainability.py               # Recommendation explanations
-├── feature_engineering.py          # Feature extraction and processing
+├── app.py                          # Streamlit web app (hybrid scoring, explanations, evaluation)
+├── hybrid_recommender.py           # Command-line hybrid recommender
+├── collaborative_recommender.py    # User-based collaborative filtering
+├── content_recommender.py          # Content-based filtering (cosine similarity)
+├── serendipity_contrarian_recommender.py  # Diversity: serendipitous and contrarian picks
+├── explainability.py               # Human-readable explanations
 ├── preprocessing_dedup.py          # Data cleaning and deduplication
-├── app.py                          # Streamlit web interface
+├── feature_engineering.py          # Feature extraction (battery, camera MP, resolution)
 ├── visualizations.ipynb            # Analysis and plots
-├── requirements.txt                # Python dependencies
-├── final_dataset (1).csv           # Mobile device dataset
-├── user_interactions.csv           # User behavior data
-├── processed_for_similarity.csv    # Preprocessed features
-└── feature_matrix_for_similarity.csv  # Feature vectors
+├── requirements.txt
+├── final_dataset (1).csv           # Raw phone dataset
+├── after_dedup.csv                 # Cleaned dataset (1,694 phones)
+├── feature_matrix_for_similarity.csv  # Scaled feature vectors
+├── user_interactions.csv           # 1,000 view, like and purchase events
+└── docs/                           # M.Tech project review slides
 ```
 
-## 💻 Usage Examples
+## 💻 Usage
 
-### Example 1: Get Recommendations for a User
+### Rebuild the data pipeline (optional)
+
+The cleaned data files are already in the repo. To rebuild them from the raw dataset:
+
+```bash
+python preprocessing_dedup.py     # final_dataset (1).csv -> before_dedup.csv, after_dedup.csv
+python feature_engineering.py     # after_dedup.csv -> processed_for_similarity.csv, feature_matrix_for_similarity.csv
+```
+
+### Get recommendations in the terminal
+
+```bash
+python hybrid_recommender.py
+```
+
+The script asks for the phone features you care about (price, RAM, battery and so on) and a user ID, then prints the hybrid recommendations with explanations.
+
+### Use the modules in your own code
 
 ```python
-from hybrid_recommender import HybridRecommender
+import pandas as pd
+from content_recommender import get_content_recommendations
+from collaborative_recommender import get_collaborative_recommendations
 
-# Initialize the system
-recommender = HybridRecommender()
-recommender.load_data('final_dataset (1).csv')
-recommender.train()
+feature_df = pd.read_csv("feature_matrix_for_similarity.csv")
+original_df = pd.read_csv("after_dedup.csv")
+interactions_df = pd.read_csv("user_interactions.csv")
 
-# Get recommendations
-user_id = 123
-recommendations = recommender.recommend(user_id, n=10)
-
-for idx, (mobile, score, explanation) in enumerate(recommendations, 1):
-    print(f"{idx}. {mobile} (Score: {score:.2f})")
-    print(f"   Reason: {explanation}\n")
+# Each function returns (recommendations DataFrame, score for every phone)
+content_recs, content_scores = get_content_recommendations({"ram_capacity": 8, "price": 25000}, feature_df, original_df, N=8)
+collab_recs, collab_scores = get_collaborative_recommendations(1, interactions_df, original_df, N=5)
+print(content_recs[["brand_name", "model", "price"]])
 ```
 
-### Example 2: Evaluate System Performance
-
-```python
-from hybrid_recommender import HybridRecommender
-from sklearn.metrics import precision_score, recall_score
-
-# Initialize and train
-recommender = HybridRecommender()
-recommender.train()
-
-# Evaluate
-metrics = recommender.evaluate(test_data)
-print(f"Precision@10: {metrics['precision']:.3f}")
-print(f"Recall@10: {metrics['recall']:.3f}")
-print(f"RMSE: {metrics['rmse']:.3f}")
-```
-
-### Example 3: Add Serendipity to Recommendations
-
-```python
-from serendipity_contrarian_recommender import add_serendipity
-
-# Get base recommendations
-base_recs = recommender.recommend(user_id, n=10)
-
-# Add serendipitous items
-diverse_recs = add_serendipity(base_recs, diversity_factor=0.3)
-```
+The Streamlit app (`app.py`) combines both scores, adds serendipitous and contrarian picks, explains each recommendation and reports Precision@10, Recall@10 and MAP.
 
 ## 🔧 System Components
 
@@ -210,10 +199,10 @@ diverse_recs = add_serendipity(base_recs, diversity_factor=0.3)
 ## 📈 Evaluation & Results
 
 ### Dataset Statistics
-- **Mobile Devices**: 1,000+ unique models
-- **User Interactions**: 10,000+ ratings
-- **Features**: 15+ device attributes
-- **Brands Covered**: 20+ manufacturers
+- **Mobile Devices**: 1,694 unique models after deduplication
+- **User Interactions**: 1,000 events (view, like, purchase) from 100 users
+- **Features**: 18 numeric device attributes used for similarity
+- **Brands Covered**: 46 manufacturers
 
 ### Comparison with Baselines
 
@@ -237,7 +226,7 @@ This project is part of a Master's thesis at **VIT (Vellore Institute of Technol
 - Diversity and serendipity in recommendations
 - Cold-start problem mitigation
 
-**Thesis Document**: Available in the `docs` folder
+**Project review slides**: in the [`docs`](docs/) folder
 
 ## 📊 Visualizations
 
@@ -269,7 +258,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 📝 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ## 👤 Author
 

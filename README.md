@@ -17,12 +17,12 @@ This system addresses the limitations of traditional recommender systems by:
 
 ## 📊 Performance Metrics
 
-- **Precision@10**: 0.78
-- **Recall@10**: 0.71
-- **RMSE Improvement**: 18% over standalone Collaborative Filtering
-- **Serendipity Increase**: +22%
-- **Contrarian Exposure**: +15%
-- **Cold-Start Reduction**: 30% improvement
+These figures are from the original project report. The code and data in this repo can't reproduce them yet, so treat them as reported, not measured here. A fresh evaluation on a public ratings dataset is in progress and will replace this section.
+
+- **Precision@10**: 0.78 (reported)
+- **Recall@10**: 0.71 (reported)
+- **RMSE improvement**: 18% over standalone collaborative filtering (reported)
+- **Serendipity**: +22%, **contrarian exposure**: +15%, **cold-start**: 30% better (reported)
 
 ## ✨ Features
 
